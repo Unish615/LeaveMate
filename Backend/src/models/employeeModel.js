@@ -7,6 +7,7 @@ const SAFE_EMPLOYEE_COLUMNS = `
   e.role,
   e.department,
   e.join_date,
+  e.created_at,
   e.status,
   e.manager_id,
   m.full_name AS manager_name
@@ -18,7 +19,7 @@ const EmployeeModel = {
    */
   async findByEmailForAuth(email) {
     const { rows } = await db.query(
-      `SELECT employee_id, full_name, email, password, role, department, join_date, status, manager_id
+      `SELECT employee_id, full_name, email, password, role, department, join_date, created_at, status, manager_id
        FROM employee
        WHERE LOWER(email) = LOWER($1)`,
       [email]
@@ -78,7 +79,7 @@ const EmployeeModel = {
       const { rows } = await client.query(
         `INSERT INTO employee (full_name, email, password, role, department, join_date, status, manager_id)
          VALUES ($1, LOWER($2), $3, $4, $5, COALESCE($6, CURRENT_DATE), 'Active', $7)
-         RETURNING employee_id, full_name, email, role, department, join_date, status, manager_id`,
+         RETURNING employee_id, full_name, email, role, department, join_date, created_at, status, manager_id`,
         [full_name, email, passwordHash, role, department, join_date || null, manager_id]
       );
 
