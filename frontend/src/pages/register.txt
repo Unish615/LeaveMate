@@ -1,0 +1,1 @@
+Registration page is implemented in Register.jsx.
