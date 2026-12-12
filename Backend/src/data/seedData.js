@@ -1,5 +1,3 @@
-const { changePassword } = require("../controllers/authController");
-
 const SEED_PASSWORD = "Password123!";
 
 const LEAVE_TYPES = [
