@@ -8,6 +8,7 @@
     "dev": "nodemon server.js",
     "db:init": "node src/scripts/initDb.js",
     "db:seed": "node src/scripts/seedDb.js",
+    "db:migrate-created-at": "node src/scripts/migrateCreatedAt.js",
     "db:setup": "node src/scripts/initDb.js && node src/scripts/seedDb.js",
     "test": "node --test tests/*.test.js"
   },
