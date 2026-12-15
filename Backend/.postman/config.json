@@ -1,0 +1,6 @@
+{
+  "project": "LeaveMate",
+  "sprint": "Sprint 1",
+  "collectionPath": "../postman/LeaveMate_Sprint1.postman_collection.json",
+  "environmentPath": "../postman/LeaveMate_Local.postman_environment.json"
+}
