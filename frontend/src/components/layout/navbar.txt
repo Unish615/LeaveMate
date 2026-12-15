@@ -1,0 +1,1 @@
+Navigation layout is implemented in Navbar.jsx.

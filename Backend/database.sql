@@ -114,11 +114,11 @@ INSERT INTO leave_type (type_name, default_days, description) VALUES
 
 -- Insert HR Admin & Manager first, then Employees reporting to Mina Shrestha
 INSERT INTO employee (full_name, email, password, role, department, join_date, status, manager_id) VALUES
-    ('HR Admin', 'hr@company.com', '__BCRYPT_HASH__', 'HR', 'Human Resources', '2024-01-10', 'Active', NULL),
-    ('Mina Shrestha', 'mina@company.com', '__BCRYPT_HASH__', 'Manager', 'Engineering', '2024-03-15', 'Active', 1),
-    ('Unish Gautam', 'unish@company.com', '__BCRYPT_HASH__', 'Employee', 'Engineering', '2025-01-12', 'Active', 2),
-    ('Bikash Thapa', 'bikash@company.com', '__BCRYPT_HASH__', 'Employee', 'Engineering', '2025-02-01', 'Active', 2),
-    ('Sita Gurung', 'sita@company.com', '__BCRYPT_HASH__', 'Employee', 'Engineering', '2025-04-20', 'Active', 2);
+    ('HR Admin', 'hr@company.com', '$2a$10$UB8Cx.baY2J9lwk7aYtBeecwTWombcPPQEC98rAYXv2oFokE78bD2', 'HR', 'Human Resources', '2024-01-10', 'Active', NULL),
+    ('Mina Shrestha', 'mina@company.com', '$2a$10$UB8Cx.baY2J9lwk7aYtBeecwTWombcPPQEC98rAYXv2oFokE78bD2', 'Manager', 'Engineering', '2024-03-15', 'Active', 1),
+    ('Unish Gautam', 'unish@company.com', '$2a$10$UB8Cx.baY2J9lwk7aYtBeecwTWombcPPQEC98rAYXv2oFokE78bD2', 'Employee', 'Engineering', '2025-01-12', 'Active', 2),
+    ('Bikash Thapa', 'bikash@company.com', '$2a$10$UB8Cx.baY2J9lwk7aYtBeecwTWombcPPQEC98rAYXv2oFokE78bD2', 'Employee', 'Engineering', '2025-02-01', 'Active', 2),
+    ('Sita Gurung', 'sita@company.com', '$2a$10$UB8Cx.baY2J9lwk7aYtBeecwTWombcPPQEC98rAYXv2oFokE78bD2', 'Employee', 'Engineering', '2025-04-20', 'Active', 2);
 
 -- Initialize 2026 Leave Balances for every employee & leave type
 INSERT INTO leave_balance (employee_id, leave_type_id, year, total_days, used_days, remaining_days)

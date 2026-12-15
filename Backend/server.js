@@ -7,13 +7,16 @@ const authRoutes = require('./src/routes/authRoutes');
 const leaveRoutes = require('./src/routes/leaveRoutes');
 const managerRoutes = require('./src/routes/managerRoutes');
 const hrRoutes = require('./src/routes/hrRoutes');
-const { notFoundHandler, errorHandler } = require('./src/middleware/errorMiddleware');
+const requestLogger = require('./src/middleware/logger');
+const notFoundHandler = require('./src/middleware/notFound');
+const errorHandler = require('./src/middleware/errorHandler');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
 app.use(cors());
 app.use(express.json());
+app.use(requestLogger);
 
 // Health & Root check (verifies Express + PostgreSQL connection)
 app.get('/', (_req, res) => {

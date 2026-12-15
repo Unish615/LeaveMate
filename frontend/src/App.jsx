@@ -1,0 +1,35 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import AuthProivder from './context/AuthProivder'
+import Layout from './components/layout/Layout'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import Dashboard from './pages/Dashboard'
+import NotFound from './pages/NotFound'
+import GuestRoute from './routes/GuestRoute'
+import ProtectedRoute from './routes/ProtectedRoute'
+import Terms from './pages/Terms'
+
+export default function App() {
+  return (
+    <AuthProivder>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="terms" element={<Terms />} />
+            <Route element={<GuestRoute />}>
+              <Route path="login" element={<Login />} />
+              <Route path="register" element={<Register />} />
+            </Route>
+            <Route element={<ProtectedRoute />}>
+              <Route path="dashboard" element={<Dashboard />} />
+            </Route>
+          </Route>
+          {/* Keep the catch-all at the top level so every unknown URL renders the 404 UI. */}
+          <Route path="*" element={<Layout><NotFound /></Layout>} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProivder>
+  )
+}
