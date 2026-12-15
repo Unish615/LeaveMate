@@ -34,10 +34,15 @@ CREATE TABLE employee (
         CHECK (role IN ('Employee', 'Manager', 'HR')),
     department VARCHAR(50) NOT NULL DEFAULT 'General',
     join_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     status VARCHAR(20) NOT NULL DEFAULT 'Active'
         CHECK (status IN ('Active', 'Inactive')),
     manager_id INT NULL REFERENCES employee(employee_id) ON DELETE SET NULL
 );
+
+-- Add this field for databases created from earlier versions of the schema.
+ALTER TABLE employee
+    ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- ============================================================================
 -- 2. LEAVE_TYPE TABLE

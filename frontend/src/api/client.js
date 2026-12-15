@@ -1,16 +1,19 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8765/api";
 
 export async function request(path, options = {}) {
-  const token = localStorage.getItem('leavemate_token')
+  const token = localStorage.getItem("leavemate_token");
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
-  })
-  const payload = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(payload.message || 'Something went wrong. Please try again.')
-  return payload.data ?? payload
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok)
+    throw new Error(
+      payload.message || "Something went wrong. Please try again.",
+    );
+  return payload.data ?? payload;
 }
