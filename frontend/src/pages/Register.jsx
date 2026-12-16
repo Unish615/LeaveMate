@@ -24,14 +24,18 @@ export default function Register() {
   async function submit(event) {
     event.preventDefault();
     setError("");
+    if (form.full_name.trim().length < 2 || form.full_name.trim().length > 100)
+      return setError("Full name must be between 2 and 100 characters.");
     if (!isEmail(form.email)) return setError("Enter a valid email address.");
+    if (form.department.trim().length > 50)
+      return setError("Department must be 50 characters or fewer.");
     if (form.password.length < 8 || !/\d/.test(form.password))
       return setError("Use at least 8 characters, including a number.");
     if (form.password !== confirm) return setError("Passwords do not match.");
     if (!accepted) return setError("Please agree to the Terms and Conditions.");
     setBusy(true);
     try {
-      await register(form);
+      await register({ ...form, full_name: form.full_name.trim(), email: form.email.trim(), department: form.department.trim() });
       navigate("/dashboard");
     } catch (err) {
       setError(err.message);
@@ -49,6 +53,8 @@ export default function Register() {
           <Alert>{error}</Alert>
           <Input
             label="Full name"
+            minLength={2}
+            maxLength={100}
             autoComplete="name"
             placeholder="Your full name"
             value={form.full_name}
@@ -120,8 +126,7 @@ export default function Register() {
           Already have an account? <Link to="/login">Log in</Link>
         </p>
         <p className="role-hint">
-          Your role (Employee, Manager or HR) is assigned by HR after
-          registration.
+          New accounts start as Employee. HR manages elevated roles and team assignments.
         </p>
       </AuthCard>
     </div>
