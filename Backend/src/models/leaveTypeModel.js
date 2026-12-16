@@ -78,6 +78,43 @@ const LeaveTypeModel = {
     );
     return rows[0] || null;
   },
+
+  /**
+   * Deletes a leave type only when it has no request history.
+   * Related balance rows are removed by the database's ON DELETE CASCADE rule.
+   */
+  async deleteById(leaveTypeId) {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const typeResult = await client.query(
+        'SELECT leave_type_id FROM leave_type WHERE leave_type_id = $1 FOR UPDATE',
+        [leaveTypeId]
+      );
+      if (!typeResult.rows[0]) {
+        await client.query('ROLLBACK');
+        return { found: false, inUse: false };
+      }
+
+      const requestResult = await client.query(
+        'SELECT 1 FROM leave_request WHERE leave_type_id = $1 LIMIT 1',
+        [leaveTypeId]
+      );
+      if (requestResult.rows.length) {
+        await client.query('ROLLBACK');
+        return { found: true, inUse: true };
+      }
+
+      await client.query('DELETE FROM leave_type WHERE leave_type_id = $1', [leaveTypeId]);
+      await client.query('COMMIT');
+      return { found: true, inUse: false };
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  },
 };
 
 module.exports = LeaveTypeModel;
