@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import AuthProivder from './context/AuthProivder'
+import AuthProvider from './context/AuthProvider'
 import Layout from './components/layout/Layout'
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -9,10 +9,11 @@ import NotFound from './pages/NotFound'
 import GuestRoute from './routes/GuestRoute'
 import ProtectedRoute from './routes/ProtectedRoute'
 import Terms from './pages/Terms'
+import Forbidden from './pages/Forbidden'
 
 export default function App() {
   return (
-    <AuthProivder>
+    <AuthProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
@@ -24,12 +25,13 @@ export default function App() {
             </Route>
             <Route element={<ProtectedRoute />}>
               <Route path="dashboard" element={<Dashboard />} />
+              <Route path="forbidden" element={<Forbidden />} />
             </Route>
           </Route>
           {/* Keep the catch-all at the top level so every unknown URL renders the 404 UI. */}
           <Route path="*" element={<Layout><NotFound /></Layout>} />
         </Routes>
       </BrowserRouter>
-    </AuthProivder>
+    </AuthProvider>
   )
 }
