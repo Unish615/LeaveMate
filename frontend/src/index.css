@@ -7,6 +7,51 @@
 .not-found{min-height:calc(100vh - 83px);background:#eef3f5;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:24px 20px 8px}.not-found-illustration{width:150px;height:120px;margin:0 auto 5px}.not-found-illustration svg{display:block;width:100%;height:100%}.not-found h1{font:700 52px/1 Arial,sans-serif;letter-spacing:0;color:#2e6d77;margin:4px 0 3px}.not-found h2{font:700 13px Arial,sans-serif;color:#26313b;margin:0 0 8px}.not-found p{font-size:7px;line-height:1.55;color:#687984;margin:0}.not-found-actions{display:flex;gap:7px;margin-top:13px}.not-found-actions .button{height:21px;padding:0 12px;font-size:7px;border-radius:4px}.not-found small{font-size:6px;color:#8998a1;margin-top:22px}.not-found-path{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.not-found-footer{background:#eef3f5;border:0;text-align:center;padding:0 0 8px}.not-found-footer>.container{display:block;font-size:6px;color:#8998a1}
 @media(min-width:700px){.not-found{padding-top:26px}.not-found-illustration{width:150px;height:120px}.not-found h1{font-size:52px}}
 
+/* Sprint 4 role workspaces and leave request forms */
+.workspace-card{background:#fff;border:1px solid #e2e8ec;border-radius:13px;padding:20px}
+.workspace-card .alert{margin-bottom:14px}
+.alert-success{background:#e4f3e9;color:#34734a}
+.field select,.field textarea{width:100%;border:1px solid #dde5e9;background:#f8fafb;border-radius:6px;padding:10px 12px;color:#33414b;font-size:12px;outline:none}
+.field select{height:38px;padding:0 10px}
+.field textarea{resize:vertical;line-height:1.5}
+.leave-form{max-width:700px}
+.leave-form h3{font:700 15px Manrope,Arial,sans-serif;margin:0 0 12px}
+.leave-form.is-editing{border-color:#78a0a6;box-shadow:0 0 0 3px #2e6d7712}
+.edit-context{margin:0 0 13px;color:#54737a;font-size:11px;line-height:1.5}
+.leave-date-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.leave-form>.button{margin-top:5px}
+.notification-list{padding:0 20px}
+.notification{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #edf0f2}
+.notification:last-child{border-bottom:0}
+.notification p{font-size:12px;line-height:1.5;margin:0;color:#35434c}
+.notification.is-read p{color:#84919a}
+.text-action,.row-actions button,.review-actions button{border:0;background:transparent;color:#2e6d77;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.text-action:hover,.row-actions button:hover{text-decoration:underline}
+.filter-control select{height:32px;border:1px solid #dce5e8;border-radius:6px;background:white;color:#465968;padding:0 10px;font-size:11px}
+.table-subtext{display:block;margin-top:4px;color:#84919c;font-size:10px}
+.reason-cell{min-width:150px;max-width:260px;white-space:normal!important;line-height:1.45}
+.review-actions{display:flex;gap:8px;margin-top:9px}
+.review-actions button{border:1px solid #d7e7dc;border-radius:5px;padding:5px 7px;background:#f1f8f3;color:#34734a}
+.review-actions .reject-action,.row-actions .danger-action{border-color:#f0ddda;background:#fff5f3;color:#a44839}
+.review-actions button:disabled{opacity:.5;cursor:wait}
+.hr-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.hr-metric{display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid #e2e8ec;border-radius:11px;padding:17px}
+.hr-metric span{font-size:10px;color:#74828c}
+.hr-metric strong{font:800 27px Manrope,Arial,sans-serif;color:#26313b}
+.hr-management-grid{display:grid;grid-template-columns:minmax(250px,.75fr) minmax(0,1.25fr);gap:15px;align-items:start}
+.form-actions,.row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.leave-type-list{padding:0 17px}
+.leave-type-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #edf0f2}
+.leave-type-item:last-child{border-bottom:0}
+.leave-type-item strong{font-size:12px;color:#26313b}
+.leave-type-item p{margin:4px 0 0;color:#84919c;font-size:10px;line-height:1.5}
+.row-actions{justify-content:flex-end;flex-wrap:nowrap}
+.row-actions button{border:1px solid #dce5e8;border-radius:5px;padding:6px 8px}
+.row-actions .danger-action{border-color:#f0ddda}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:760px){.hr-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-management-grid{grid-template-columns:1fr}.leave-form{max-width:none}}
+@media(max-width:480px){.leave-date-grid{grid-template-columns:1fr;gap:0}.notification{align-items:flex-start;flex-direction:column;gap:8px}.workspace-card{padding:16px}.hr-metric{padding:13px}.hr-metric strong{font-size:23px}.leave-type-item{align-items:flex-start;flex-direction:column}.row-actions{justify-content:flex-start}}
+
 /* Authenticated dashboard */
 .dashboard-page{min-height:calc(100vh - 139px);background:#eff3f5;color:#1f2a33}
 .dashboard-page .dashboard{padding-top:42px;padding-bottom:64px}
