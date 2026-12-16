@@ -10,7 +10,8 @@ export default function Navbar() {
     pathname !== "/login" &&
     pathname !== "/register" &&
     pathname !== "/terms" &&
-    pathname !== "/dashboard";
+    pathname !== "/dashboard" &&
+    pathname !== "/forbidden";
   return (
     <header className="navbar">
       <Container className="nav-inner">
