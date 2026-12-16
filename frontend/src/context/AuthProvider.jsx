@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { getMe, login as loginRequest, logout as logoutRequest, register as registerRequest } from '../api/auth'
 import { AuthContext } from './AuthContext'
 
-export default function AuthProivder({ children }) {
+export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('leavemate_token')))
   useEffect(() => {
