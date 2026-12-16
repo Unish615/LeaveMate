@@ -20,7 +20,7 @@ export default function Login() {
     if (!isEmail(form.email)) return setError("Enter a valid email address.");
     setBusy(true);
     try {
-      await login(form);
+      await login({ ...form, email: form.email.trim() });
       navigate("/dashboard");
     } catch (err) {
       setError(err.message);
