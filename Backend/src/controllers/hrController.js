@@ -7,6 +7,28 @@ const { sendSuccess, sendError } = require('../utils/apiResponse');
 
 const ALLOWED_ROLES = ['Employee', 'Manager', 'HR'];
 const ALLOWED_STATUSES = ['Active', 'Inactive'];
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validLeaveTypeInput({ type_name, default_days }) {
+  return typeof type_name === 'string'
+    && type_name.trim().length > 0
+    && type_name.trim().length <= 50
+    && default_days !== null
+    && default_days !== undefined
+    && String(default_days).trim() !== ''
+    && Number.isInteger(Number(default_days))
+    && Number(default_days) >= 0;
+}
+
+/** GET /api/hr/leave-types */
+async function listLeaveTypes(_req, res, next) {
+  try {
+    const leaveTypes = await LeaveTypeModel.findAll();
+    return sendSuccess(res, 200, 'Leave types retrieved.', { leave_types: leaveTypes });
+  } catch (err) {
+    return next(err);
+  }
+}
 
 /**
  * GET /api/hr/employees
@@ -34,8 +56,18 @@ async function createEmployee(req, res, next) {
   try {
     const { full_name, email, password, role, department, join_date, manager_id } = req.body;
 
-    if (!full_name || !email || !password) {
+    if (typeof full_name !== 'string' || typeof email !== 'string' || typeof password !== 'string' || !full_name.trim() || !email.trim() || !password) {
       return sendError(res, 400, 'full_name, email, and password are required.');
+    }
+
+    if (String(full_name).trim().length < 2 || String(full_name).trim().length > 100) {
+      return sendError(res, 400, 'Full name must be between 2 and 100 characters.');
+    }
+    if (!EMAIL_PATTERN.test(String(email).trim())) {
+      return sendError(res, 400, 'Enter a valid email address.');
+    }
+    if (typeof password !== 'string' || password.length < 8 || !/\d/.test(password)) {
+      return sendError(res, 400, 'Password must be at least 8 characters and include a number.');
     }
 
     if (role && !ALLOWED_ROLES.includes(role)) {
@@ -106,8 +138,11 @@ async function updateEmployee(req, res, next) {
 async function createLeaveType(req, res, next) {
   try {
     const { type_name, default_days, description } = req.body;
-    if (!type_name || default_days === undefined) {
-      return sendError(res, 400, 'type_name and default_days are required.');
+    if (!validLeaveTypeInput({ type_name, default_days })) {
+      return sendError(res, 400, 'Enter a leave type name (up to 50 characters) and a whole number of days (0 or more).');
+    }
+    if (description !== undefined && description !== null && (typeof description !== 'string' || description.length > 255)) {
+      return sendError(res, 400, 'Description must be 255 characters or fewer.');
     }
 
     const leaveType = await LeaveTypeModel.create({
@@ -131,8 +166,21 @@ async function updateLeaveType(req, res, next) {
     const leaveTypeId = Number(req.params.id);
     const { type_name, default_days, description } = req.body;
 
+    if (!Number.isInteger(leaveTypeId) || leaveTypeId < 1) {
+      return sendError(res, 400, 'Leave type ID must be a positive integer.');
+    }
+    if (type_name !== undefined && (typeof type_name !== 'string' || !type_name.trim() || type_name.trim().length > 50)) {
+      return sendError(res, 400, 'Leave type name must be between 1 and 50 characters.');
+    }
+    if (default_days !== undefined && (default_days === null || String(default_days).trim() === '' || !Number.isInteger(Number(default_days)) || Number(default_days) < 0)) {
+      return sendError(res, 400, 'Default days must be a whole number of 0 or more.');
+    }
+    if (description !== undefined && description !== null && (typeof description !== 'string' || description.length > 255)) {
+      return sendError(res, 400, 'Description must be 255 characters or fewer.');
+    }
+
     const updated = await LeaveTypeModel.updateById(leaveTypeId, {
-      type_name,
+      type_name: type_name === undefined ? undefined : type_name.trim(),
       default_days: default_days !== undefined ? Number(default_days) : undefined,
       description,
     });
@@ -142,6 +190,29 @@ async function updateLeaveType(req, res, next) {
     }
 
     return sendSuccess(res, 200, 'Leave type updated successfully.', { leave_type: updated });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
+ * DELETE /api/hr/leave-types/:id
+ * Removes a leave type if no leave requests refer to it.
+ */
+async function deleteLeaveType(req, res, next) {
+  try {
+    const leaveTypeId = Number(req.params.id);
+    if (!Number.isInteger(leaveTypeId) || leaveTypeId < 1) {
+      return sendError(res, 400, 'Leave type ID must be a positive integer.');
+    }
+
+    const result = await LeaveTypeModel.deleteById(leaveTypeId);
+    if (!result.found) return sendError(res, 404, 'Leave type not found.');
+    if (result.inUse) {
+      return sendError(res, 409, 'This leave type has request history and cannot be deleted.');
+    }
+
+    return sendSuccess(res, 200, 'Leave type deleted successfully.');
   } catch (err) {
     return next(err);
   }
@@ -239,10 +310,12 @@ async function getOnLeaveTodayReport(req, res, next) {
 
 module.exports = {
   listEmployees,
+  listLeaveTypes,
   createEmployee,
   updateEmployee,
   createLeaveType,
   updateLeaveType,
+  deleteLeaveType,
   listAllRequests,
   getSummaryReport,
   getOnLeaveTodayReport,
