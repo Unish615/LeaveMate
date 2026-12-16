@@ -3,7 +3,7 @@ const EmployeeModel = require('../models/employeeModel');
 const { signToken } = require('../utils/jwt');
 const { sendSuccess, sendError } = require('../utils/apiResponse');
 
-const ALLOWED_ROLES = ['Employee', 'Manager', 'HR'];
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * POST /api/auth/login
@@ -11,9 +11,12 @@ const ALLOWED_ROLES = ['Employee', 'Manager', 'HR'];
  */
 async function login(req, res, next) {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
+    const { email, password } = req.body || {};
+    if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
       return sendError(res, 400, 'Email and password are required.');
+    }
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      return sendError(res, 400, 'Enter a valid email address.');
     }
 
     const employee = await EmployeeModel.findByEmailForAuth(email.trim());
@@ -48,17 +51,25 @@ async function login(req, res, next) {
  */
 async function register(req, res, next) {
   try {
-    const { full_name, email, password, department, role, manager_id } = req.body;
+    const { full_name, email, password, department } = req.body || {};
 
-    if (!full_name || !email || !password) {
+    if (typeof full_name !== 'string' || typeof email !== 'string' || typeof password !== 'string' || !full_name.trim() || !email.trim() || !password) {
       return sendError(res, 400, 'full_name, email, and password are required.');
     }
 
-    if (password.length < 6) {
-      return sendError(res, 400, 'Password must be at least 6 characters long.');
+    if (String(full_name).trim().length < 2 || String(full_name).trim().length > 100) {
+      return sendError(res, 400, 'Full name must be between 2 and 100 characters.');
+    }
+    if (!EMAIL_PATTERN.test(String(email).trim())) {
+      return sendError(res, 400, 'Enter a valid email address.');
+    }
+    if (typeof password !== 'string' || password.length < 8 || !/\d/.test(password)) {
+      return sendError(res, 400, 'Password must be at least 8 characters and include a number.');
+    }
+    if (department !== undefined && (typeof department !== 'string' || department.trim().length > 50)) {
+      return sendError(res, 400, 'Department must be 50 characters or fewer.');
     }
 
-    const assignedRole = role && ALLOWED_ROLES.includes(role) ? role : 'Employee';
     const existing = await EmployeeModel.findByEmailForAuth(email.trim());
     if (existing) {
       return sendError(res, 409, 'An employee with this email already exists.');
@@ -69,9 +80,10 @@ async function register(req, res, next) {
       full_name: full_name.trim(),
       email: email.trim(),
       passwordHash,
-      role: assignedRole,
+      // Public self-registration must never grant manager or HR privileges.
+      role: 'Employee',
       department: department ? department.trim() : 'General',
-      manager_id: manager_id || null,
+      manager_id: null,
     });
 
     const token = signToken(created);
