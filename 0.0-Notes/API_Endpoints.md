@@ -1,6 +1,6 @@
 # LeaveMate API Reference (Sprint 1 + Core Endpoints)
 
-Base URL: `http://localhost:5000`
+Base URL: `http://localhost:8765`
 
 ## Health
 - `GET /api/health` — Verifies Express server and PostgreSQL connection.
@@ -28,8 +28,12 @@ Base URL: `http://localhost:5000`
 - `GET /api/hr/employees?year=2026` — Lists all employees and annual leave totals.
 - `POST /api/hr/employees` — Adds a new employee.
 - `PATCH /api/hr/employees/:id` — Updates employee details or `status` (`Active` / `Inactive`).
-- `POST /api/hr/leave-types` — Creates a new leave type.
+- `GET /api/hr/leave-types` — Lists leave types for HR management.
+- `POST /api/hr/leave-types` — Creates a leave type and provisions balances for active employees.
 - `PATCH /api/hr/leave-types/:id` — Updates a leave type.
+- `DELETE /api/hr/leave-types/:id` — Deletes a leave type with no request history; returns `409` when requests refer to it.
 - `GET /api/hr/requests` — Lists all leave requests across the company.
 - `GET /api/hr/reports/summary?year=2026` — Returns dashboard KPIs and leaves per employee.
 - `GET /api/hr/reports/on-leave-today?date=YYYY-MM-DD` — Lists employees on approved leave on the specified date.
+
+All `/api/hr` routes require a valid token for an HR account. Public registration always creates an Employee account; HR assigns manager and HR roles.
