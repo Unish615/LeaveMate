@@ -17,7 +17,7 @@
 ## 2. Configure & Start Express Backend
 
 1. Open terminal in `LeaveMate/Backend`.
-2. Update `DB_PASSWORD` (and `DB_USER` / `DB_PORT` if different) in `LeaveMate/Backend/.env` to match your pgAdmin 4 PostgreSQL password.
+2. Copy `.env.example` to `.env`, then update `DB_PASSWORD` (and `DB_USER` / `DB_PORT` if different) to match your local PostgreSQL configuration.
 3. Install dependencies (already installed if `node_modules` exists):
    ```bash
    npm install
@@ -31,7 +31,7 @@
    npm start
    ```
    You should see:
-   - `LeaveMate server running on http://localhost:5000`
+   - `LeaveMate server running on http://localhost:8765`
    - `Connected to PostgreSQL database: leavemate_db`
 
 ## 3. Alternative DB Setup via Node Scripts
