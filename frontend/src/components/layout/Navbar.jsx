@@ -13,7 +13,7 @@ export default function Navbar() {
     pathname !== "/dashboard" &&
     pathname !== "/forbidden";
   return (
-    <header className="navbar">
+    <header className={`navbar ${pathname === "/" ? "landing-navbar" : ""}`}>
       <Container className="nav-inner">
         <Link className="brand" to="/">
           <span className="brand-mark">✓</span>LeaveMate
@@ -21,7 +21,7 @@ export default function Navbar() {
         <nav>
           {!isNotFound && !user && (
             <>
-              <Link to="/#features">Features</Link>
+              <Link to="/#home">Home</Link>
               <Link to="/#how-it-works">How it works</Link>
               <Link to="/#roles">Roles</Link>
             </>
