@@ -8,7 +8,7 @@ const { sendSuccess, sendError } = require('../utils/apiResponse');
  */
 async function getTeamRequests(req, res, next) {
   try {
-    const allowedStatuses = ['Pending', 'Approved', 'Rejected'];
+    const allowedStatuses = ['Pending', 'Approved', 'Rejected', 'Cancelled'];
     const status = req.query.status && allowedStatuses.includes(req.query.status)
       ? req.query.status
       : null;
