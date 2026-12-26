@@ -10,6 +10,11 @@ import GuestRoute from './routes/GuestRoute'
 import ProtectedRoute from './routes/ProtectedRoute'
 import Terms from './pages/Terms'
 import Forbidden from './pages/Forbidden'
+import RoleRoute from './routes/RoleRoute'
+import Holidays from './pages/Holidays'
+import Departments from './pages/Departments'
+import Profile from './pages/Profile'
+import HRUsers from './pages/HRUsers'
 
 export default function App() {
   return (
@@ -25,7 +30,13 @@ export default function App() {
             </Route>
             <Route element={<ProtectedRoute />}>
               <Route path="dashboard" element={<Dashboard />} />
+              <Route path="profile" element={<Profile />} />
               <Route path="forbidden" element={<Forbidden />} />
+              <Route element={<RoleRoute roles={['HR']} />}>
+                <Route path="hr/users" element={<HRUsers />} />
+                <Route path="hr/holidays" element={<Holidays />} />
+                <Route path="hr/departments" element={<Departments />} />
+              </Route>
             </Route>
           </Route>
           {/* Keep the catch-all at the top level so every unknown URL renders the 404 UI. */}
