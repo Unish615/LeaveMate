@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { applyForLeave, getLeaveTypes, getMyBalances, getMyNotifications, getMyRequests, markNotificationRead } from "../api/leaves";
+import { applyForLeave, cancelMyRequest, getLeaveTypes, getMyBalances, getMyNotifications, getMyRequests, getRequestDocument, markNotificationRead, updateMyRequest } from "../api/leaves";
 import useAuth from "../hooks/useAuth";
 import Container from "../components/layout/Container";
 import Button from "../components/ui/Button";
-import Input from "../components/ui/Input";
-import Alert from "../components/ui/Alert";
+import LeaveForm from "../components/leave/LeaveForm";
+import Avatar from "../components/ui/Avatar";
 
 function formatDateTime(value) {
   if (!value) return "Not available";
@@ -15,16 +15,6 @@ function formatDateTime(value) {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);
-}
-
-function initials(name = "") {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
 }
 
 function formatDateRange(start, end) {
@@ -39,7 +29,7 @@ export default function EmployeeDashboard() {
   const [requests, setRequests] = useState([]);
   const [leaveTypes, setLeaveTypes] = useState([]);
   const [notifications, setNotifications] = useState([]);
-  const [application, setApplication] = useState({ leave_type_id: "", start_date: "", end_date: "", reason: "" });
+  const [editingRequest, setEditingRequest] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -64,19 +54,21 @@ export default function EmployeeDashboard() {
     };
   }, []);
 
-  async function submitApplication(event) {
-    event.preventDefault();
+  async function submitApplication(formData) {
     setError("");
     setNotice("");
-    if (new Date(application.end_date) < new Date(application.start_date)) {
+    const startDate = formData.get('start_date');
+    const endDate = formData.get('end_date');
+    if (new Date(endDate) < new Date(startDate)) {
       setError("The end date must be on or after the start date.");
       return;
     }
     setSubmitting(true);
     try {
-      await applyForLeave({ ...application, leave_type_id: Number(application.leave_type_id) });
-      setNotice("Your leave request was submitted for review.");
-      setApplication({ leave_type_id: "", start_date: "", end_date: "", reason: "" });
+      if (editingRequest) await updateMyRequest(editingRequest.request_id, formData);
+      else await applyForLeave(formData);
+      setNotice(editingRequest ? "Your pending leave request was updated." : "Your leave request was submitted for review.");
+      setEditingRequest(null);
       const [requestResult, balanceResult, notificationResult] = await Promise.all([
         getMyRequests(), getMyBalances(), getMyNotifications(),
       ]);
@@ -88,6 +80,35 @@ export default function EmployeeDashboard() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function beginEdit(leaveRequest) {
+    setEditingRequest(leaveRequest);
+    setError(""); setNotice("");
+    document.getElementById('apply-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function cancelRequest(leaveRequest) {
+    if (!window.confirm('Cancel this pending leave request?')) return;
+    setError(''); setNotice('');
+    try {
+      await cancelMyRequest(leaveRequest.request_id);
+      setNotice('Your leave request was cancelled.');
+      const result = await getMyRequests();
+      setRequests(result.requests || []);
+    } catch (cancelError) { setError(cancelError.message); }
+  }
+
+  async function downloadDocument(leaveRequest) {
+    try {
+      const blob = await getRequestDocument(leaveRequest.request_id);
+      const href = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = href;
+      anchor.download = leaveRequest.document_original_name || 'leave-document';
+      anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+    } catch (downloadError) { setError(downloadError.message); }
   }
 
   async function dismissNotification(notification) {
@@ -122,9 +143,7 @@ export default function EmployeeDashboard() {
 
         <section className="profile-panel" aria-label="Account details">
           <div className="profile-summary">
-            <div className="profile-avatar" aria-hidden="true">
-              {initials(displayName)}
-            </div>
+            <Avatar user={user} />
             <div className="profile-identity">
               <h2>{displayName}</h2>
               <div className="profile-badges">
@@ -221,10 +240,11 @@ export default function EmployeeDashboard() {
                       <th>Dates</th>
                       <th>Days</th>
                       <th>Status</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {requests.slice(0, 5).map((leaveRequest) => (
+                    {requests.map((leaveRequest) => (
                       <tr key={leaveRequest.request_id}>
                         <td>{leaveRequest.leave_type}</td>
                         <td>
@@ -233,6 +253,7 @@ export default function EmployeeDashboard() {
                             leaveRequest.end_date,
                           )}
                         </td>
+                        <td><div className="request-row-actions">{leaveRequest.document_filename && <button type="button" className="text-action" onClick={() => downloadDocument(leaveRequest)}>Document</button>}{leaveRequest.status === 'Pending' && <><button type="button" className="text-action" onClick={() => beginEdit(leaveRequest)}>Edit</button><button type="button" className="text-action request-cancel-action" onClick={() => cancelRequest(leaveRequest)}>Cancel</button></>}</div></td>
                         <td>{leaveRequest.total_days}</td>
                         <td>
                           <span
@@ -255,23 +276,8 @@ export default function EmployeeDashboard() {
         </section>
 
         <section className="dashboard-section" aria-labelledby="apply-heading">
-          <div className="dashboard-section-heading"><h2 id="apply-heading">Apply for leave</h2></div>
-          <form className="workspace-card leave-form" onSubmit={submitApplication}>
-            <Alert>{error}</Alert>
-            {notice && <Alert type="success">{notice}</Alert>}
-            <label className="field"><span>Leave type</span>
-              <select required value={application.leave_type_id} onChange={(event) => setApplication({ ...application, leave_type_id: event.target.value })}>
-                <option value="">Choose a leave type</option>
-                {leaveTypes.map((type) => <option key={type.leave_type_id} value={type.leave_type_id}>{type.type_name} ({type.default_days} days/year)</option>)}
-              </select>
-            </label>
-            <div className="leave-date-grid">
-              <Input label="Start date" type="date" required value={application.start_date} onChange={(event) => setApplication({ ...application, start_date: event.target.value })} />
-              <Input label="End date" type="date" required min={application.start_date || undefined} value={application.end_date} onChange={(event) => setApplication({ ...application, end_date: event.target.value })} />
-            </div>
-            <label className="field"><span>Reason</span><textarea required maxLength={1000} rows={3} value={application.reason} onChange={(event) => setApplication({ ...application, reason: event.target.value })} placeholder="Briefly explain your request" /></label>
-            <Button disabled={submitting || leaveTypes.length === 0} type="submit">{submitting ? "Submitting…" : "Submit request"}</Button>
-          </form>
+          <div className="dashboard-section-heading"><h2 id="apply-heading">{editingRequest ? 'Update your request' : 'Apply for leave'}</h2></div>
+          <LeaveForm key={editingRequest?.request_id || 'new-request'} leaveTypes={leaveTypes} initialValue={editingRequest ? { leave_type_id: String(editingRequest.leave_type_id), start_date: editingRequest.start_date, end_date: editingRequest.end_date, reason: editingRequest.reason } : undefined} editing={Boolean(editingRequest)} onSubmit={submitApplication} onCancel={() => setEditingRequest(null)} error={error} notice={notice} busy={submitting} />
         </section>
 
         <section className="dashboard-section" aria-labelledby="notifications-heading">
