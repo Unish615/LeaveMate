@@ -9,6 +9,7 @@
     "db:init": "node src/scripts/initDb.js",
     "db:seed": "node src/scripts/seedDb.js",
     "db:migrate-created-at": "node src/scripts/migrateCreatedAt.js",
+    "db:migrate-enhancements": "node src/scripts/migrateEnhancements.js",
     "db:setup": "node src/scripts/initDb.js && node src/scripts/seedDb.js",
     "test": "node --test tests/*.test.js"
   },
@@ -27,6 +28,7 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
     "pg": "^8.13.1"
   },
   "devDependencies": {
