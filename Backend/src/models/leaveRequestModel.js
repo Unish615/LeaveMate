@@ -15,6 +15,10 @@ const REQUEST_SELECT = `
          lr.total_days,
          lr.reason,
          lr.status,
+         lr.document_filename,
+         lr.document_original_name,
+         lr.document_mime_type,
+         lr.document_size_bytes,
          lr.applied_on,
          lr.reviewed_on
   FROM leave_request lr
@@ -27,14 +31,29 @@ const LeaveRequestModel = {
   /**
    * Submits a new leave request for an employee.
    */
-  async create({ employee_id, leave_type_id, start_date, end_date, total_days, reason }) {
-    const { rows } = await db.query(
-      `INSERT INTO leave_request (employee_id, leave_type_id, start_date, end_date, total_days, reason, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'Pending')
-       RETURNING request_id`,
-      [employee_id, leave_type_id, start_date, end_date, total_days, reason]
-    );
-    return this.findById(rows[0].request_id);
+  async create({ employee_id, leave_type_id, start_date, end_date, total_days, reason, document }) {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const { rows } = await client.query(
+        `INSERT INTO leave_request
+           (employee_id, leave_type_id, start_date, end_date, total_days, reason, status,
+            document_filename, document_original_name, document_mime_type, document_size_bytes)
+         VALUES ($1, $2, $3, $4, $5, $6, 'Pending', $7, $8, $9, $10)
+         RETURNING request_id`,
+        [employee_id, leave_type_id, start_date, end_date, total_days, reason,
+          document?.filename ?? null, document?.originalname ?? null,
+          document?.mimetype ?? null, document?.size ?? null]
+      );
+      const created = await client.query(`${REQUEST_SELECT} WHERE lr.request_id = $1`, [rows[0].request_id]);
+      await client.query('COMMIT');
+      return created.rows[0];
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
   },
 
   /**
@@ -94,6 +113,88 @@ const LeaveRequestModel = {
       params
     );
     return rows;
+  },
+
+  /** Updates an employee's own pending request while holding a row lock. */
+  async updatePending({ requestId, employeeId, leave_type_id, start_date, end_date, total_days, reason, document }) {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const { rows } = await client.query(
+        `SELECT request_id, status, document_filename
+         FROM leave_request
+         WHERE request_id = $1 AND employee_id = $2
+         FOR UPDATE`,
+        [requestId, employeeId]
+      );
+      const current = rows[0];
+      if (!current) {
+        await client.query('ROLLBACK');
+        return { found: false };
+      }
+      if (current.status !== 'Pending') {
+        await client.query('ROLLBACK');
+        return { found: true, pending: false };
+      }
+      await client.query(
+        `UPDATE leave_request
+         SET leave_type_id = $1, start_date = $2, end_date = $3,
+             total_days = $4, reason = $5,
+             document_filename = COALESCE($6, document_filename),
+             document_original_name = COALESCE($7, document_original_name),
+             document_mime_type = COALESCE($8, document_mime_type),
+             document_size_bytes = COALESCE($9, document_size_bytes)
+         WHERE request_id = $10`,
+        [leave_type_id, start_date, end_date, total_days, reason,
+          document?.filename ?? null, document?.originalname ?? null,
+          document?.mimetype ?? null, document?.size ?? null, requestId]
+      );
+      const updated = await client.query(`${REQUEST_SELECT} WHERE lr.request_id = $1`, [requestId]);
+      await client.query('COMMIT');
+      return { found: true, pending: true, request: updated.rows[0], oldDocument: document ? current.document_filename : null };
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  },
+
+  /** Cancels an employee's own pending request. */
+  async cancelPending(requestId, employeeId) {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const { rows } = await client.query(
+        `SELECT request_id, status, document_filename
+         FROM leave_request
+         WHERE request_id = $1 AND employee_id = $2
+         FOR UPDATE`,
+        [requestId, employeeId]
+      );
+      const current = rows[0];
+      if (!current) {
+        await client.query('ROLLBACK');
+        return { found: false };
+      }
+      if (current.status !== 'Pending') {
+        await client.query('ROLLBACK');
+        return { found: true, pending: false };
+      }
+      await client.query(
+        `UPDATE leave_request SET status = 'Cancelled', reviewed_on = CURRENT_TIMESTAMP
+         WHERE request_id = $1`,
+        [requestId]
+      );
+      const updated = await client.query(`${REQUEST_SELECT} WHERE lr.request_id = $1`, [requestId]);
+      await client.query('COMMIT');
+      return { found: true, pending: true, oldDocument: current.document_filename, request: updated.rows[0] };
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
   },
 
   /**
