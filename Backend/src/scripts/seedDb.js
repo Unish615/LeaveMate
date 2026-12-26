@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
-const { SEED_PASSWORD, LEAVE_TYPES, EMPLOYEES, LEAVE_REQUESTS } = require('../data/seedData');
+const { SEED_PASSWORD, LEAVE_TYPES, EMPLOYEES, LEAVE_REQUESTS } = require('./seedData');
 
 /**
  * Idempotently seeds LeaveMate tables with bcrypt-hashed passwords and sample data.
