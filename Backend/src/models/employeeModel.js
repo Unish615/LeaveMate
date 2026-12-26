@@ -10,6 +10,7 @@ const SAFE_EMPLOYEE_COLUMNS = `
   e.created_at,
   e.status,
   e.manager_id,
+  e.profile_image_filename,
   m.full_name AS manager_name
 `;
 
@@ -19,7 +20,7 @@ const EmployeeModel = {
    */
   async findByEmailForAuth(email) {
     const { rows } = await db.query(
-      `SELECT employee_id, full_name, email, password, role, department, join_date, created_at, status, manager_id
+      `SELECT employee_id, full_name, email, password, role, department, join_date, created_at, status, manager_id, profile_image_filename
        FROM employee
        WHERE LOWER(email) = LOWER($1)`,
       [email]
@@ -147,6 +148,25 @@ const EmployeeModel = {
       [passwordHash, employeeId]
     );
     return rowCount > 0;
+  },
+
+  async updateProfilePhoto(employeeId, filename) {
+    const { rows } = await db.query(
+      `UPDATE employee SET profile_image_filename = $1
+       WHERE employee_id = $2
+       RETURNING employee_id, profile_image_filename`,
+      [filename, employeeId]
+    );
+    return rows[0] || null;
+  },
+
+  async updateOwnProfile(employeeId, { full_name }) {
+    const { rows } = await db.query(
+      `UPDATE employee SET full_name = $1 WHERE employee_id = $2
+       RETURNING employee_id`,
+      [full_name, employeeId]
+    );
+    return rows[0] ? this.findById(employeeId) : null;
   },
 };
 
