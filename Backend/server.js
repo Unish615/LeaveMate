@@ -7,6 +7,7 @@ const authRoutes = require('./src/routes/authRoutes');
 const leaveRoutes = require('./src/routes/leaveRoutes');
 const managerRoutes = require('./src/routes/managerRoutes');
 const hrRoutes = require('./src/routes/hrRoutes');
+const profileRoutes = require('./src/routes/profileRoutes');
 const requestLogger = require('./src/middleware/logger');
 const notFoundHandler = require('./src/middleware/notFound');
 const errorHandler = require('./src/middleware/errorHandler');
@@ -52,6 +53,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/leaves', leaveRoutes);
 app.use('/api/manager', managerRoutes);
 app.use('/api/hr', hrRoutes);
+app.use('/api/profile', profileRoutes);
 
 // 404 and centralized error handling
 app.use(notFoundHandler);
@@ -65,7 +67,7 @@ if (require.main === module) {
       console.log(`Connected to PostgreSQL database: ${dbStatus.db_name}`);
     } catch (err) {
       console.warn(
-        `PostgreSQL connection warning (${err.message}). Verify DB settings in Backend/.env and ensure leavemate_db exists in pgAdmin 4.`
+        `PostgreSQL connection warning (${err.message}). Verify DB settings in backend/.env and ensure leavemate_db exists in pgAdmin 4.`
       );
     }
   });
