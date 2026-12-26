@@ -3,7 +3,7 @@ const path = require('path');
 const { pool } = require('../config/db');
 
 /**
- * Executes Backend/database.sql against the configured PostgreSQL database.
+ * Executes backend/database.sql against the configured PostgreSQL database.
  */
 async function initDb() {
   const sqlPath = path.resolve(__dirname, '../../database.sql');
