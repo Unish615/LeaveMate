@@ -2,6 +2,7 @@ import Container from "./Container";
 import { Link, useLocation } from "react-router-dom";
 export default function Footer() {
   const { pathname } = useLocation();
+  const isWorkspace = pathname === "/dashboard" || pathname === "/profile" || pathname.startsWith("/hr/") || pathname === "/forbidden";
   if (pathname === "/terms")
     return (
       <footer className="footer terms-footer">
@@ -12,7 +13,7 @@ export default function Footer() {
     pathname !== "/" &&
     pathname !== "/login" &&
     pathname !== "/register" &&
-    pathname !== "/dashboard"
+    !isWorkspace
   )
     return (
       <footer className="footer not-found-footer">

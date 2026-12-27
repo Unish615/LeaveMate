@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 import Container from "./Container";
+import Avatar from "../ui/Avatar";
 
 export default function Navbar() {
   const { user } = useAuth();
@@ -11,7 +12,9 @@ export default function Navbar() {
     pathname !== "/register" &&
     pathname !== "/terms" &&
     pathname !== "/dashboard" &&
-    pathname !== "/forbidden";
+    pathname !== "/forbidden" &&
+    pathname !== "/profile" &&
+    !pathname.startsWith('/hr/');
   return (
     <header className={`navbar ${pathname === "/" ? "landing-navbar" : ""}`}>
       <Container className="nav-inner">
@@ -27,9 +30,13 @@ export default function Navbar() {
             </>
           )}
           {user && !isNotFound ? (
-            <Link className="button button-primary nav-cta" to="/dashboard">
-              Dashboard
-            </Link>
+            <>
+              <Link to="/profile" className="account-chip" aria-label={`Open profile for ${user.full_name || 'user'}`}>
+                <Avatar user={user} className="account-avatar" />
+                <span className="account-name">{user.full_name || 'Your profile'}</span>
+              </Link>
+              <Link className="button button-primary nav-cta" to="/dashboard">Dashboard</Link>
+            </>
           ) : (
             <>
               <Link className="button button-outline nav-cta" to="/login">

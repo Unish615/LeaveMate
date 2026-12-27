@@ -1,0 +1,2101 @@
+{
+  "info": {
+    "name": "LeaveMate Sprint 1 API",
+    "description": "Postman collection for LeaveMate (Express + Node.js + PostgreSQL / pgAdmin 4)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8765"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health Check",
+      "item": [
+        {
+          "name": "API & DB Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Sprint 1 - Auth",
+      "item": [
+        {
+          "name": "Login as Employee (Unish)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('Login succeeds', function () { pm.response.to.have.status(200); });\npm.environment.set('employeeToken', pm.response.json().data.token);"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"unish@company.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login as Manager (Mina)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('Login succeeds', function () { pm.response.to.have.status(200); });\npm.environment.set('managerToken', pm.response.json().data.token);"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"mina@company.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login as HR Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('Login succeeds', function () { pm.response.to.have.status(200); });\npm.environment.set('hrToken', pm.response.json().data.token);"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hr@company.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Register New Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Aarav Karki\",\n  \"email\": \"aarav@company.com\",\n  \"password\": \"Password123!\",\n  \"department\": \"Engineering\",\n  \"manager_id\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        },
+        {
+          "name": "Reject incomplete password change",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"\",\n  \"new_password\": \"short\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/change-password"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('Validation error returned', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Profile and photo",
+      "item": [
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/profile"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update my profile name",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Unish Gautam\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject short profile name",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"U\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload profile photo (select JPG or PNG)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/profile/photo",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "description": "Choose a local JPG or PNG under 5 MB. The API verifies the file signature."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject profile upload without a photo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/profile/photo",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download my profile photo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/profile/photo"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload manager profile photo (select JPG or PNG)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/profile/photo",
+            "description": "Required before Manager API calls. Choose a JPG or PNG under 5 MB."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('Manager photo saved', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject unsupported profile photo type",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/profile/photo",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "description": "Select a .txt file. File type and signature checks should reject it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject profile photo over 5 MB",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/profile/photo",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "description": "Select an image larger than 5 MB."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 413', function () { pm.response.to.have.status(413); });"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Employee Leave Endpoints",
+      "item": [
+        {
+          "name": "Get Leave Types",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/types"
+          }
+        },
+        {
+          "name": "Get My Leave Balances (2026)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/balances?year=2026"
+          }
+        },
+        {
+          "name": "Get My Leave Requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/my-requests"
+          }
+        },
+        {
+          "name": "Apply for Leave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leave_type_id\": 1,\n  \"start_date\": \"2026-10-26\",\n  \"end_date\": \"2026-10-27\",\n  \"reason\": \"Medical checkup\"\n}"
+            },
+            "url": "{{baseUrl}}/api/leaves/apply"
+          }
+        },
+        {
+          "name": "Get My Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/notifications"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Manager Approval Endpoints",
+      "item": [
+        {
+          "name": "Get Team Pending Requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/manager/requests?status=Pending"
+          }
+        },
+        {
+          "name": "Approve or Reject Leave Request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"Approved\"\n}"
+            },
+            "url": "{{baseUrl}}/api/manager/requests/5/review"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. HR Management & Reports",
+      "item": [
+        {
+          "name": "Get All Employees",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/employees?year=2026"
+          }
+        },
+        {
+          "name": "Add New Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Nisha Adhikari\",\n  \"email\": \"nisha@company.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"Employee\",\n  \"department\": \"Design\",\n  \"manager_id\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/hr/employees"
+          }
+        },
+        {
+          "name": "Get HR Summary Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/reports/summary?year=2026"
+          }
+        },
+        {
+          "name": "Who Is On Leave Today Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/reports/on-leave-today?date=2026-09-03"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Employee leave requests and documents",
+      "item": [
+        {
+          "name": "Get my leave types",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/types"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get my leave balances",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/balances?year=2026"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get all my leave requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/my-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Apply for leave with a supporting document (select a file)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/apply",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "leave_type_id",
+                  "value": "3",
+                  "type": "text"
+                },
+                {
+                  "key": "start_date",
+                  "value": "2026-12-29",
+                  "type": "text"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-12-30",
+                  "type": "text"
+                },
+                {
+                  "key": "reason",
+                  "value": "Family plans",
+                  "type": "text"
+                },
+                {
+                  "key": "document",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "description": "Choose a PDF, JPG or PNG under 10 MB. File selection is local to your Postman installation."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });\nif (pm.response.code >= 200 && pm.response.code < 300) { const body = pm.response.json(); pm.environment.set('requestId', body.data.request.request_id); }"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid leave date range",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/apply",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leave_type_id\": 3,\n  \"start_date\": \"2026-02-30\",\n  \"end_date\": \"2026-02-31\",\n  \"reason\": \"Invalid dates\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit my pending leave request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/my-requests/{{requestId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leave_type_id\": 3,\n  \"start_date\": \"2026-12-29\",\n  \"end_date\": \"2026-12-30\",\n  \"reason\": \"Updated family plans\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid leave update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/my-requests/3",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leave_type_id\": 3,\n  \"start_date\": \"2026-02-30\",\n  \"end_date\": \"2026-02-31\",\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download request document (requires the apply request above with a file)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/requests/{{requestId}}/document"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deny another employee request document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/requests/5/document"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel my pending request",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/my-requests/{{requestId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject cancellation after a request is reviewed",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/my-requests/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get my notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/notifications"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark a notification as read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/notifications/1/read"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a leave request edit owned by someone else",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/my-requests/5",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "leave_type_id",
+                  "value": "3",
+                  "type": "text"
+                },
+                {
+                  "key": "start_date",
+                  "value": "2026-12-29",
+                  "type": "text"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-12-30",
+                  "type": "text"
+                },
+                {
+                  "key": "reason",
+                  "value": "No ownership",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a supporting document with a false signature",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/apply",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "leave_type_id",
+                  "value": "3",
+                  "type": "text"
+                },
+                {
+                  "key": "start_date",
+                  "value": "2026-12-29",
+                  "type": "text"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-12-30",
+                  "type": "text"
+                },
+                {
+                  "key": "reason",
+                  "value": "Bad file signature",
+                  "type": "text"
+                },
+                {
+                  "key": "document",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "description": "Choose a text file renamed with a .pdf extension."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Manager approvals",
+      "item": [
+        {
+          "name": "List team pending requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/manager/requests?status=Pending"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid review decision",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/manager/requests/3/review",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"Maybe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review a pending team request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/manager/requests/3/review",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"Approved\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Employee cannot access manager requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/manager/requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Manager can download own team attachment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/requests/5/document"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. HR employees, departments and holidays",
+      "item": [
+        {
+          "name": "List employees",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/employees?year=2026"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman Employee\",\n  \"email\": \"{{postmanEmployeeEmail}}\",\n  \"password\": \"Password123!\",\n  \"role\": \"Employee\",\n  \"department\": \"Engineering\",\n  \"manager_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.environment.set('postmanEmployeeEmail', `postman-${Date.now()}@example.test`);"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });\nif (pm.response.code >= 200 && pm.response.code < 300) { const body = pm.response.json(); pm.environment.set('employeeId', body.data.employee.employee_id); }"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"P\",\n  \"email\": \"not-an-email\",\n  \"password\": \"short\",\n  \"role\": \"Employee\",\n  \"department\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get employee by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/employees/{{employeeId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update employee record",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/employees/{{employeeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman Employee Updated\",\n  \"department\": \"Engineering\",\n  \"status\": \"Active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid employee update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/employees/{{employeeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deactivate employee and retain history",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/employees/{{employeeId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "List departments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/departments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create department",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department_name\": \"Postman Team\",\n  \"description\": \"Postman CRUD check\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });\nif (pm.response.code >= 200 && pm.response.code < 300) { const body = pm.response.json(); pm.environment.set('departmentId', body.data.department.department_id); }"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject blank department name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department_name\": \" \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update department",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/departments/{{departmentId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department_name\": \"Postman Team Updated\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete unused department",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/departments/{{departmentId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "List holidays by year",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/holidays?year=2026"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create holiday",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/holidays",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"holiday_name\": \"Postman Holiday\",\n  \"holiday_date\": \"2026-12-31\",\n  \"description\": \"Temporary test record\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });\nif (pm.response.code >= 200 && pm.response.code < 300) { const body = pm.response.json(); pm.environment.set('holidayId', body.data.holiday.holiday_id); }"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid holiday date",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/holidays",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"holiday_name\": \"Bad date\",\n  \"holiday_date\": \"2026-02-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update holiday",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/holidays/{{holidayId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"holiday_name\": \"Postman Holiday Updated\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete holiday",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/holidays/{{holidayId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Employee cannot access HR directory",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/departments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Employee cannot access HR user records",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employeeToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/employees"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. HR leave types and reports",
+      "item": [
+        {
+          "name": "List HR leave types",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/leave-types"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create leave type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/leave-types",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type_name\": \"Postman leave\",\n  \"default_days\": 2,\n  \"description\": \"Temporary test record\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });\nif (pm.response.code >= 200 && pm.response.code < 300) { const body = pm.response.json(); pm.environment.set('leaveTypeId', body.data.leave_type.leave_type_id); }"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid leave type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/leave-types",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type_name\": \"\",\n  \"default_days\": -1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update leave type",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/leave-types/{{leaveTypeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"default_days\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete unused leave type",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/leave-types/{{leaveTypeId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "List organization requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get HR summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/reports/summary?year=2026"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get on-leave report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/reports/on-leave-today?date=2026-09-03"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "HR can download leave attachments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/leaves/requests/{{requestId}}/document"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid holiday year",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hrToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/hr/holidays?year=abcd"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+              }
+            }
+          ]
+        },
+        {
+          "name": "HR employee endpoint requires a token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/hr/employees"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

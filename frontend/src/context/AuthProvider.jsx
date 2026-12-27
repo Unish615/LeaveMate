@@ -10,6 +10,7 @@ export default function AuthProvider({ children }) {
     getMe().then((result) => setUser(result.user)).catch(() => localStorage.removeItem('leavemate_token')).finally(() => setLoading(false))
   }, [])
   const value = useMemo(() => ({ user, loading,
+    async refreshUser() { const result = await getMe(); setUser(result.user); return result.user },
     async login(data) { const result = await loginRequest(data); localStorage.setItem('leavemate_token', result.token); setUser(result.user) },
     async register(data) { const result = await registerRequest(data); localStorage.setItem('leavemate_token', result.token); setUser(result.user) },
     async logout() { try { await logoutRequest() } finally { localStorage.removeItem('leavemate_token'); setUser(null) } },

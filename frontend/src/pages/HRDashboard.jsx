@@ -6,6 +6,8 @@ import Container from '../components/layout/Container'
 import Button from '../components/ui/Button'
 import Alert from '../components/ui/Alert'
 import Input from '../components/ui/Input'
+import { Link } from 'react-router-dom'
+import DocumentLink from '../components/leave/DocumentLink'
 
 const EMPTY_TYPE = { type_name: '', default_days: '', description: '' }
 
@@ -36,7 +38,7 @@ export default function HRDashboard() {
     if (results[4].status === 'fulfilled') setRequests(results[4].value.requests || [])
   }, [])
 
-  useEffect(() => { refresh() }, [refresh])
+  useEffect(() => { Promise.resolve().then(refresh) }, [refresh])
 
   async function saveLeaveType(event) {
     event.preventDefault()
@@ -93,6 +95,12 @@ export default function HRDashboard() {
       <article className="hr-metric"><span>Employees</span><strong>{employees.length || '—'}</strong></article>
     </section>
 
+    <nav className="hr-shortcuts" aria-label="HR management">
+      <Link to="/hr/users">Employee records <span>People, roles and team assignments</span></Link>
+      <Link to="/hr/departments">Departments <span>Organize people by team</span></Link>
+      <Link to="/hr/holidays">Holiday calendar <span>Company-wide dates</span></Link>
+    </nav>
+
     <section className="dashboard-section"><div className="dashboard-section-heading"><h2>Leave types</h2><span>{leaveTypes.length} configured</span></div>
       <div className="hr-management-grid">
         <form ref={leaveTypeFormRef} className={`workspace-card leave-form${editingId ? ' is-editing' : ''}`} onSubmit={saveLeaveType}>
@@ -109,6 +117,6 @@ export default function HRDashboard() {
 
     <section className="dashboard-section"><div className="dashboard-section-heading"><h2>Employees</h2><span>Annual leave taken</span></div><div className="requests-panel"><div className="requests-table-wrap"><table className="requests-table"><thead><tr><th>Name</th><th>Department</th><th>Role</th><th>Manager</th><th>Status</th><th>Days taken</th></tr></thead><tbody>{employees.map((employee) => <tr key={employee.employee_id}><td>{employee.full_name}<small className="table-subtext">{employee.email}</small></td><td>{employee.department}</td><td>{employee.role}</td><td>{employee.manager_name || '—'}</td><td>{employee.status}</td><td>{employee.leaves_taken_year}</td></tr>)}</tbody></table></div></div></section>
     <section className="dashboard-section"><div className="dashboard-section-heading"><h2>On leave today</h2><span>{onLeave.length} people</span></div><div className="requests-panel">{onLeave.length ? <div className="requests-table-wrap"><table className="requests-table"><thead><tr><th>Name</th><th>Department</th><th>Type</th><th>Dates</th><th>Days</th></tr></thead><tbody>{onLeave.map((employee) => <tr key={employee.request_id}><td>{employee.full_name}</td><td>{employee.department}</td><td>{employee.leave_type}</td><td>{employee.start_date} – {employee.end_date}</td><td>{employee.total_days}</td></tr>)}</tbody></table></div> : <p className="dashboard-empty">No employees are on approved leave today.</p>}</div></section>
-    <section className="dashboard-section"><div className="dashboard-section-heading"><h2>Organization leave requests</h2><span>{requests.length} records</span></div><div className="requests-panel">{requests.length ? <div className="requests-table-wrap"><table className="requests-table"><thead><tr><th>Employee</th><th>Leave type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th></tr></thead><tbody>{requests.map((item) => <tr key={item.request_id}><td>{item.employee_name}<small className="table-subtext">{item.department}</small></td><td>{item.leave_type}</td><td>{item.start_date}{item.end_date !== item.start_date ? ` – ${item.end_date}` : ''}</td><td>{item.total_days}</td><td className="reason-cell">{item.reason}</td><td><span className={`request-status status-${String(item.status).toLowerCase()}`}>{item.status}</span></td></tr>)}</tbody></table></div> : <p className="dashboard-empty">No leave requests have been submitted.</p>}</div></section>
+    <section className="dashboard-section"><div className="dashboard-section-heading"><h2>Organization leave requests</h2><span>{requests.length} records</span></div><div className="requests-panel">{requests.length ? <div className="requests-table-wrap"><table className="requests-table"><thead><tr><th>Employee</th><th>Leave type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Document</th><th>Status</th></tr></thead><tbody>{requests.map((item) => <tr key={item.request_id}><td>{item.employee_name}<small className="table-subtext">{item.department}</small></td><td>{item.leave_type}</td><td>{item.start_date}{item.end_date !== item.start_date ? ` – ${item.end_date}` : ''}</td><td>{item.total_days}</td><td className="reason-cell">{item.reason}</td><td><DocumentLink request={item} /></td><td><span className={`request-status status-${String(item.status).toLowerCase()}`}>{item.status}</span></td></tr>)}</tbody></table></div> : <p className="dashboard-empty">No leave requests have been submitted.</p>}</div></section>
   </Container></div>
 }
