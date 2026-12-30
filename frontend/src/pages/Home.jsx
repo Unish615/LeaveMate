@@ -1,33 +1,64 @@
 import { Link } from 'react-router-dom'
 
-const steps = [
-  ['Log in', 'Sign in with your work email and password.'],
-  ['Send a request', 'Choose the leave type and dates, then add a reason.'],
-  ['Get the answer', 'Your manager decides and you are notified.'],
-]
-
 const roles = [
-  ['Employee', 'Apply for leave', 'Track request status', 'See remaining days'],
-  ['Manager', "See your team's requests", 'Approve or reject', 'Add a review note'],
-  ['HR', 'Manage all employees', 'Set leave types and days', 'View every leave record'],
+  {
+    title: 'Employees',
+    lines: [
+      'Check what leave you have left before you make plans. Apply, then look back at past requests and read your notifications.',
+    ],
+  },
+  {
+    title: 'Managers',
+    lines: [
+      'See requests from your team in one list. Filter them by status, then approve or reject the ones still waiting for an answer.',
+    ],
+  },
+  {
+    title: 'HR staff',
+    lines: [
+      'Look across the company’s leave information and summaries. Add and manage the types of leave that people can request.',
+    ],
+  },
 ]
 
 export default function Home() {
-  return <div className="landing-page" id="home">
-    <section className="landing-hero" aria-labelledby="landing-title">
-      <div className="landing-inner">
-        <h1 id="landing-title">Leave requests, sorted in minutes.</h1>
-        <p>Apply online, approve with one click, and track every balance.</p>
-        <div className="landing-actions"><Link className="button button-light" to="/register">Get started</Link><Link className="button button-outline" to="/login">Log in</Link></div>
-        <div className="landing-balances" aria-label="Example leave balances">{[['8', 'Sick days left'], ['5', 'Casual days left'], ['12', 'Annual days left']].map(([n, label]) => <div className="landing-balance" key={label}><b>{n}</b><span>{label}</span></div>)}</div>
-      </div>
-    </section>
-    <section className="landing-section how-section" id="how-it-works">
-      <div className="landing-inner"><h2>How it works</h2><div className="landing-columns">{steps.map(([title, copy], i) => <article className="landing-step" key={title}><span className="step-number" aria-hidden="true">{i + 1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></div>
-    </section>
-    <section className="landing-section roles-section" id="roles">
-      <div className="landing-inner"><h2>Built for every role</h2><div className="landing-columns">{roles.map(([title, ...lines]) => <article className="landing-role" key={title}><h3>{title}</h3><span className="role-rule" />{lines.map(line => <p key={line}>{line}</p>)}</article>)}</div></div>
-    </section>
-    <section className="landing-cta"><h2>Ready to try LeaveMate?</h2><p>Log in and send your first request in under a minute.</p><Link className="button button-primary" to="/login">Log in to LeaveMate</Link></section>
-  </div>
+  return (
+    <div className="landing-page landing-v4" id="home">
+      <section className="landing-v4-hero" aria-labelledby="landing-title">
+        <div className="landing-v4-inner">
+          <h1 id="landing-title">Asking for a day off<br />shouldn’t take all day.</h1>
+          <span className="landing-v4-swash" aria-hidden="true" />
+          <p>LeaveMate keeps your requests, balances and replies together.<br className="desktop-break" /> Fill in the dates, send it to your manager and follow it from there.</p>
+          <div className="landing-v4-actions">
+            <Link className="landing-v4-primary" to="/register">Apply for leave</Link>
+            <Link className="landing-v4-text-link" to="/login">I already have an account</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-v4-roles" id="roles" aria-labelledby="roles-title">
+        <div className="landing-v4-inner">
+          <h2 id="roles-title">Who uses it</h2>
+          <div className="landing-v4-role-grid">
+            {roles.map(({ title, lines }) => (
+              <article className="landing-v4-role" key={title}>
+                <h3>{title}</h3>
+                {lines.map((line) => <p key={line}>{line}</p>)}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-v4-cta" aria-labelledby="landing-cta-title">
+        <div className="landing-v4-inner">
+          <div>
+            <h2 id="landing-cta-title">Got a date in mind?</h2>
+            <p>Log in, check your balance and send the request.</p>
+          </div>
+          <Link to="/register">Get started</Link>
+        </div>
+      </section>
+    </div>
+  )
 }
