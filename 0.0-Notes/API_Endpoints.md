@@ -37,3 +37,37 @@ Base URL: `http://localhost:8765`
 - `GET /api/hr/reports/on-leave-today?date=YYYY-MM-DD` — Lists employees on approved leave on the specified date.
 
 All `/api/hr` routes require a valid token for an HR account. Public registration always creates an Employee account; HR assigns manager and HR roles.
+
+## Profile (`/api/profile`)
+
+All routes require a bearer token.
+- `GET /api/profile` — Returns the signed-in user's profile.
+- `PATCH /api/profile` — Updates the signed-in user's `full_name`.
+- `PUT /api/profile/photo` — Uploads a JPG or PNG in the `photo` multipart field (maximum 5 MB).
+- `GET /api/profile/photo` — Downloads the signed-in user's profile picture.
+
+Employees and Managers must upload a profile picture before using leave or manager endpoints. HR profile pictures are optional. New and existing accounts without a picture are directed to the Profile page.
+
+## Employee request changes and documents
+
+- `PATCH /api/leaves/my-requests/:id` — Edits the signed-in employee's own pending request. Accepts `leave_type_id`, `start_date`, `end_date`, `reason`, and an optional `document` multipart file.
+- `DELETE /api/leaves/my-requests/:id` — Cancels the signed-in employee's own pending request. It is retained with `Cancelled` status for the audit trail.
+- `GET /api/leaves/requests/:id/document` — Downloads a request attachment for its owner, the owner's Manager, or HR.
+- `POST /api/leaves/apply` — Still accepts the existing JSON body; it also accepts multipart form data with an optional `document` file.
+
+Supporting documents accept PDF, JPG, or PNG files up to 10 MB. Uploads use generated names, are stored under ignored `backend/uploads/`, and are not served as public static files.
+
+## HR directory and holiday management
+
+All routes require an HR bearer token.
+- `GET /api/hr/employees/:id` — Gets one employee record.
+- `DELETE /api/hr/employees/:id` — Deactivates the account and keeps its leave history.
+- `GET|POST /api/hr/departments` — Lists or creates departments.
+- `PATCH|DELETE /api/hr/departments/:id` — Updates or deletes a department. Deletion returns `409` while employees use it.
+- `GET /api/hr/holidays?year=2026` — Lists company holidays, optionally filtered by year.
+- `POST /api/hr/holidays` — Creates a holiday.
+- `PATCH|DELETE /api/hr/holidays/:id` — Updates or deletes a holiday.
+
+## Database migration
+
+After an existing database has the original `database.sql` schema, run `npm run db:migrate-enhancements` from `backend/`. The migration adds profile and document columns, the `Cancelled` request status, and department and holiday tables without dropping existing records. `database.sql` is for initial setup; it drops and recreates its tables when run.
