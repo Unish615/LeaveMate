@@ -19,8 +19,13 @@ export default function Footer() {
 
   if (pathname === "/") {
     return (
-      <footer className="footer landing-footer landing-footer-v4">
-        <Container><b>LeaveMate</b><span>Employee leave management</span></Container>
+      <footer className="footer landing-footer landing-footer-v5">
+        <Container>
+          <Link className="landing-footer-brand" to="/" aria-label="LeaveMate home">
+            <span className="brand-mark" aria-hidden="true">✓</span>LeaveMate
+          </Link>
+          <span>Paperless leave management</span>
+        </Container>
       </footer>
     );
   }
